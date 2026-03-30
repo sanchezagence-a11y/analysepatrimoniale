@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diagnostic Patrimonial</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy:    #1F3864;
+    --gold:    #C9A84C;
+    --gold-lt: #F0DFA0;
+    --blue:    #2F75B6;
+    --blue-lt: #DCE6F1;
+    --teal:    #006064;
+    --teal-lt: #E0F7FA;
+    --green:   #375623;
+    --green-lt:#E2EFDA;
+    --purple:  #6A0DAD;
+    --purple-lt:#EDE7F6;
+    --red:     #C00000;
+    --red-lt:  #FDECEA;
+    --orange-lt:#FCE4D6;
+    --amber-lt:#FFFDE7;
+    --grey:    #F5F5F5;
+    --grey2:   #E8E8E8;
+    --text:    #1A1A2E;
+    --text-lt: #555;
+    --white:   #FFFFFF;
+    --shadow:  0 4px 24px rgba(31,56,100,.10);
+    --shadow-md:0 8px 40px rgba(31,56,100,.15);
+    --radius:  10px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Source Sans 3', sans-serif;
+    background: #F0F2F7;
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.65;
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ──────────────────────────────────── */
+  .app-header {
+    background: linear-gradient(135deg, var(--navy) 0%, #2a4d8e 100%);
+    padding: 36px 40px 28px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .app-header::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23C9A84C' fill-opacity='0.06'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    opacity: 1;
+  }
+  .app-header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--white);
+    letter-spacing: .5px;
+    position: relative;
+  }
+  .app-header .gold-line {
+    width: 60px; height: 3px;
+    background: var(--gold);
+    margin: 12px auto 10px;
+    border-radius: 2px;
+    position: relative;
+  }
+  .app-header p {
+    color: rgba(255,255,255,.7);
+    font-size: 13px;
+    font-weight: 300;
+    letter-spacing: .3px;
+    position: relative;
+  }
+
+  /* ── LAYOUT ──────────────────────────────────── */
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 28px 20px 60px;
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+  @media (max-width: 860px) {
+    .container { grid-template-columns: 1fr; }
+  }
+
+  /* ── PANNEAU SAISIE ───────────────────────────── */
+  .saisie-panel {
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    position: sticky;
+    top: 20px;
+  }
+
+  .section-block {
+    border-bottom: 1px solid var(--grey2);
+  }
+  .section-block:last-child { border-bottom: none; }
+
+  .section-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 20px;
+    background: var(--navy);
+    color: var(--white);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    user-select: none;
+    transition: background .2s;
+  }
+  .section-title:hover { background: #2a4d8e; }
+  .section-title .icon { font-size: 14px; }
+  .section-title .chevron {
+    margin-left: auto;
+    transition: transform .25s;
+    font-size: 10px;
+    opacity: .7;
+  }
+  .section-title.collapsed .chevron { transform: rotate(-90deg); }
+
+  .section-body { padding: 16px 20px; }
+  .section-body.hidden { display: none; }
+
+  .field-group { margin-bottom: 12px; }
+  .field-group label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-lt);
+    text-transform: uppercase;
+    letter-spacing: .6px;
+    margin-bottom: 4px;
+  }
+  .field-group input,
+  .field-group select {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1.5px solid var(--grey2);
+    border-radius: 6px;
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 14px;
+    color: var(--text);
+    background: var(--grey);
+    transition: border-color .2s, box-shadow .2s;
+    outline: none;
+    appearance: auto;
+  }
+  .field-group input:focus,
+  .field-group select:focus {
+    border-color: var(--blue);
+    background: var(--white);
+    box-shadow: 0 0 0 3px rgba(47,117,182,.12);
+  }
+  .field-group input::placeholder { color: #aaa; }
+
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  .btn-generate {
+    width: calc(100% - 40px);
+    margin: 16px 20px 20px;
+    padding: 14px;
+    background: linear-gradient(135deg, var(--navy), #2a4d8e);
+    color: var(--white);
+    border: none;
+    border-radius: 8px;
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: .5px;
+    cursor: pointer;
+    transition: transform .15s, box-shadow .15s;
+    box-shadow: 0 4px 16px rgba(31,56,100,.25);
+  }
+  .btn-generate:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 24px rgba(31,56,100,.35);
+  }
+  .btn-generate:active { transform: translateY(0); }
+  .btn-generate .btn-icon { margin-right: 8px; }
+
+  /* ── PANNEAU RAPPORT ──────────────────────────── */
+  .rapport-panel { display: flex; flex-direction: column; gap: 16px; }
+
+  .rapport-empty {
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 60px 40px;
+    text-align: center;
+    color: var(--text-lt);
+  }
+  .rapport-empty .empty-icon { font-size: 48px; margin-bottom: 16px; opacity: .4; }
+  .rapport-empty h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    color: var(--navy);
+    margin-bottom: 8px;
+  }
+  .rapport-empty p { font-size: 13px; max-width: 280px; margin: 0 auto; }
+
+  .rapport-header {
+    background: linear-gradient(135deg, var(--navy), #2a4d8e);
+    border-radius: var(--radius);
+    padding: 24px 28px;
+    color: var(--white);
+    box-shadow: var(--shadow-md);
+  }
+  .rapport-header .client-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .rapport-header .client-meta {
+    font-size: 12px;
+    opacity: .75;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-top: 8px;
+  }
+  .rapport-header .client-meta span::before {
+    content: '• ';
+    color: var(--gold);
+  }
+  .rapport-header .client-meta span:first-child::before { content: ''; }
+
+  /* Bouton imprimer */
+  .btn-print {
+    margin-left: auto;
+    padding: 8px 18px;
+    background: var(--gold);
+    color: var(--navy);
+    border: none;
+    border-radius: 6px;
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: .4px;
+    transition: opacity .2s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-print:hover { opacity: .85; }
+  .rapport-header-top {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .rapport-header-info { flex: 1; }
+
+  /* ── BLOCS RAPPORT ────────────────────────────── */
+  .bloc {
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    animation: fadeInUp .35s ease both;
+  }
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .bloc-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 20px;
+    color: var(--white);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .8px;
+    text-transform: uppercase;
+  }
+  .bloc-header .num {
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px;
+    flex-shrink: 0;
+    font-weight: 700;
+  }
+
+  .bloc-body {
+    padding: 18px 22px;
+    font-size: 14px;
+    line-height: 1.75;
+    color: var(--text);
+    white-space: pre-wrap;
+  }
+
+  /* Couleurs par type */
+  .bloc.type-situation .bloc-header { background: var(--blue); }
+  .bloc.type-situation .bloc-body   { background: var(--blue-lt); }
+  .bloc.type-prevoyance .bloc-header { background: var(--green); }
+  .bloc.type-prevoyance .bloc-body   { background: var(--green-lt); }
+  .bloc.type-pro .bloc-header { background: var(--teal); }
+  .bloc.type-pro .bloc-body   { background: var(--teal-lt); }
+  .bloc.type-revenus .bloc-header { background: #7B6000; }
+  .bloc.type-revenus .bloc-body   { background: var(--amber-lt); }
+  .bloc.type-fiscal .bloc-header { background: #7B6000; }
+  .bloc.type-fiscal .bloc-body   { background: var(--amber-lt); }
+  .bloc.type-patrimoine .bloc-header { background: var(--purple); }
+  .bloc.type-patrimoine .bloc-body   { background: var(--purple-lt); }
+  .bloc.type-epargne .bloc-header { background: var(--green); }
+  .bloc.type-epargne .bloc-body   { background: var(--green-lt); }
+  .bloc.type-dette .bloc-header { background: var(--red); }
+  .bloc.type-dette .bloc-body   { background: var(--red-lt); }
+  .bloc.type-succession .bloc-header { background: var(--red); }
+  .bloc.type-succession .bloc-body   { background: var(--orange-lt); }
+
+  /* ── DISCLAIMER ──────────────────────────────── */
+  .disclaimer {
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 14px 20px;
+    font-size: 11px;
+    color: var(--text-lt);
+    text-align: center;
+    border-top: 3px solid var(--gold);
+    box-shadow: var(--shadow);
+  }
+
+  /* ── PRINT ───────────────────────────────────── */
+  @media print {
+    body { background: white; font-size: 11px; }
+    .saisie-panel, .btn-print, .btn-generate, .rapport-empty { display: none !important; }
+    .container { display: block; padding: 0; }
+    .rapport-panel { gap: 10px; }
+    .bloc { box-shadow: none; border: 1px solid #ddd; break-inside: avoid; }
+    .app-header { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .bloc-header { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <h1>⚖ Diagnostic Patrimonial</h1>
+  <div class="gold-line"></div>
+  <p>Analyse automatique · Diagnostic technique · Sans préconisation</p>
+</div>
+
+<div class="container">
+
+  <!-- ══ PANNEAU SAISIE ══════════════════════════ -->
+  <aside class="saisie-panel">
+
+    <!-- Section 1 : Identité -->
+    <div class="section-block">
+      <div class="section-title" onclick="toggleSection(this)">
+        <span class="icon">👤</span> Identité du client
+        <span class="chevron">▼</span>
+      </div>
+      <div class="section-body">
+        <div class="field-row">
+          <div class="field-group">
+            <label>Nom</label>
+            <input type="text" id="NOM" placeholder="DUPONT">
+          </div>
+          <div class="field-group">
+            <label>Prénom</label>
+            <input type="text" id="PRENOM" placeholder="Jean">
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field-group">
+            <label>Date de naissance</label>
+            <input type="text" id="DATE_NAISSANCE" placeholder="01/01/1970">
+          </div>
+          <div class="field-group">
+            <label>Âge</label>
+            <input type="number" id="AGE" placeholder="54" min="18" max="99">
+          </div>
+        </div>
+        <div class="field-group">
+          <label>Profession</label>
+          <input type="text" id="PROFESSION" placeholder="Chef d'entreprise">
+        </div>
+        <div class="field-group">
+          <label>Adresse</label>
+          <input type="text" id="ADRESSE" placeholder="12 avenue Foch, Paris 75016">
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 2 : Famille -->
+    <div class="section-block">
+      <div class="section-title" onclick="toggleSection(this)">
+        <span class="icon">👨‍👩‍👧</span> Situation familiale
+        <span class="chevron">▼</span>
+      </div>
+      <div class="section-body">
+        <div class="field-group">
+          <label>Situation matrimoniale</label>
+          <select id="SITUATION_MAT">
+            <option value="">-- Choisir --</option>
+            <option value="Marié(e)">Marié(e)</option>
+            <option value="Pacsé (séparation)">Pacsé(e) — séparation</option>
+            <option value="Pacsé (indivision)">Pacsé(e) — indivision</option>
+            <option value="Concubin(e)">Concubin(e)</option>
+            <option value="Célibataire">Célibataire</option>
+          </select>
+        </div>
+        <div class="field-group" id="regime-wrapper">
+          <label>Régime matrimonial</label>
+          <select id="REGIME_MAT">
+            <option value="CRA">Communauté réduite aux acquêts (CRA)</option>
+            <option value="Séparation">Séparation de biens</option>
+            <option value="Participation">Participation aux acquêts</option>
+            <option value="Communauté universelle">Communauté universelle</option>
+          </select>
+        </div>
+        <div class="field-row">
+          <div class="field-group">
+            <label>Nom conjoint</label>
+            <input type="text" id="NOM_CONJOINT" placeholder="DUPONT">
+          </div>
+          <div class="field-group">
+            <label>Prénom conjoint</label>
+            <input type="text" id="PRENOM_CONJOINT" placeholder="Marie">
+          </div>
+        </div>
+        <div class="field-group">
+          <label>Âge du conjoint</label>
+          <input type="number" id="AGE_CONJOINT" placeholder="50" min="18" max="99">
+        </div>
+        <div class="field-row">
+          <div class="field-group">
+            <label>Nombre d'enfants</label>
+            <input type="number" id="ENFANTS_NB" placeholder="2" min="0" max="20">
+          </div>
+          <div class="field-group">
+            <label>Détail enfants</label>
+            <input type="text" id="ENFANTS_DETAIL" placeholder="Emma 24 ans...">
+          </div>
+        </div>
+        <div class="field-group">
+          <label>Dispositions de prévoyance</label>
+          <select id="PREVOYANCE">
+            <option value="Aucune">Aucune</option>
+            <option value="DDV">Donation au dernier vivant (DDV)</option>
+            <option value="Clause intégrale">Clause d'attribution intégrale</option>
+            <option value="Clause alsacienne">Clause alsacienne</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label>Libéralités consenties</label>
+          <input type="text" id="DONATIONS_DETAIL" placeholder="Don manuel 30 000 € en 2022">
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 3 : Revenus -->
+    <div class="section-block">
+      <div class="section-title collapsed" onclick="toggleSection(this)">
+        <span class="icon">💼</span> Revenus & charges
+        <span class="chevron">▼</span>
+      </div>
+      <div class="section-body hidden">
+        <div class="field-group">
+          <label>Statut professionnel client</label>
+          <input type="text" id="STATUT_PRO_CLIENT" placeholder="Salarié cadre / Gérant...">
+        </div>
+        <div class="field-group">
+          <label>Statut professionnel conjoint</label>
+          <input type="text" id="STATUT_PRO_CONJOINT" placeholder="Salarié / Sans activité...">
+        </div>
+        <div class="field-row">
+          <div class="field-group">
+            <label>Revenus salariaux client (€/an)</label>
+            <input type="number" id="REV_SAL_CLIENT" placeholder="85000">
+          </div>
+          <div class="field-group">
+            <label>Revenus salariaux conjoint</label>
+            <input type="number" id="REV_SAL_CONJOINT" placeholder="52000">
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field-group">
+            <label>Revenus fonciers nets (€/an)</label>
+            <input type="number" id="REV_FONCIERS" placeholder="18000">
+          </div>
+          <div class="field-group">
+            <label>Revenus mobiliers (€/an)</label>
+            <input type="number" id="REV_CAP_MOB" placeholder="6000">
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field-group">
+            <label>Autres revenus BIC/BNC (€/an)</label>
+            <input type="number" id="REV_AUTRES" placeholder="12000">
+          </div>
+          <div class="field-group">
+            <label>Revenu net imposable (€/an)</label>
+            <input type="number" id="REVENU_NET" placeholder="173000">
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field-group">
+            <label>Charges fixes (€/mois)</label>
+            <input type="number" id="CHARGES_FIXES" placeholder="3200">
+          </div>
+          <div class="field-group">
+            <label>Épargne mensuelle (€/mois)</label>
+            <input type="number" id="EPARGNE_MENSUELLE" placeholder="1800">
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field-group">
+            <label>Endettement total (€)</label>
+            <input type="number" id="ENDETTEMENT" placeholder="320000">
+          </div>
+          <div class="field-group">
+            <label>Taux d'endettement (%)</label>
+            <input type="number" id="TAUX_ENDETTEMENT" placeholder="28" min="0" max="100">
+          </div>
+        </div>
+        <div class="field-group">
+          <label>Épargne de précaution (€)</label>
+          <input type="number" id="EPARGNE_PRECAUTION" placeholder="45000">
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 4 : Fiscal -->
+    <div class="section-block">
+      <div class="section-title collapsed" onclick="toggleSection(this)">
+        <span class="icon">📊</span> Situation fiscale
+        <span class="chevron">▼</span>
+      </div>
+      <div class="section-body hidden">
+        <div class="field-row">
+          <div class="field-group">
+            <label>Nombre de parts</label>
+            <input type="number" id="QUOTIENT_PARTS" placeholder="2.5" step="0.5">
+          </div>
+          <div class="field-group">
+            <label>TMI (%)</label>
+            <input type="number" id="TMI" placeholder="41" min="0" max="45">
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field-group">
+            <label>Impôt sur le revenu (€)</label>
+            <input type="number" id="IR_MONTANT" placeholder="38000">
+          </div>
+          <div class="field-group">
+            <label>Assujetti IFI ?</label>
+            <select id="IFI_OUI_NON">
+              <option value="Non">Non</option>
+              <option value="Oui">Oui</option>
+            </select>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field-group">
+            <label>Assiette IFI (€)</label>
+            <input type="number" id="ASSIETTE_IFI" placeholder="1850000">
+          </div>
+          <div class="field-group">
+            <label>Montant IFI dû (€)</label>
+            <input type="number" id="IFI_MONTANT" placeholder="12000">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 5 : Patrimoine -->
+    <div class="section-block">
+      <div class="section-title collapsed" onclick="toggleSection(this)">
+        <span class="icon">🏛</span> Patrimoine
+        <span class="chevron">▼</span>
+      </div>
+      <div class="section-body hidden">
+        <div class="field-row">
+          <div class="field-group">
+            <label>Biens propres client (€)</label>
+            <input type="number" id="PROPRES_MONTANT" placeholder="250000">
+          </div>
+          <div class="field-group">
+            <label>Masse commune (€)</label>
+            <input type="number" id="COMMUNAUTE_MONTANT" placeholder="780000">
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field-group">
+            <label>Quote-part communauté (€)</label>
+            <input type="number" id="DROITS_COMMUNAUTE" placeholder="390000">
+          </div>
+          <div class="field-group">
+            <label>Patrimoine financier (€)</label>
+            <input type="number" id="PATRIMOINE_FINANCIER" placeholder="180000">
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field-group">
+            <label>Patrimoine immobilier (€)</label>
+            <input type="number" id="PATRIMOINE_IMMO" placeholder="850000">
+          </div>
+          <div class="field-group">
+            <label>Encours assurance-vie (€)</label>
+            <input type="number" id="AV_ENCOURS" placeholder="120000">
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field-group">
+            <label>Actif successoral brut (€)</label>
+            <input type="number" id="ACTIF_SUCCESSORAL" placeholder="640000">
+          </div>
+          <div class="field-group">
+            <label>Droits succession estimés (€)</label>
+            <input type="number" id="DROITS_SUCCESSION_ESTIMES" placeholder="42000">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn-generate" onclick="genererRapport()">
+      <span class="btn-icon">⚡</span> Générer le diagnostic
+    </button>
+
+  </aside>
+
+  <!-- ══ PANNEAU RAPPORT ══════════════════════════ -->
+  <main class="rapport-panel" id="rapport-panel">
+    <div class="rapport-empty" id="rapport-empty">
+      <div class="empty-icon">📋</div>
+      <h3>Votre diagnostic apparaîtra ici</h3>
+      <p>Remplissez les informations du client puis cliquez sur "Générer le diagnostic".</p>
+    </div>
+  </main>
+
+</div>
+
+<script>
+// ════════════════════════════════════════════════════════════════
+// BIBLIOTHÈQUE DE TEXTES
+// ════════════════════════════════════════════════════════════════
+const TEXTES = {
+
+SIT_CRA: `{PRENOM} {NOM}, né(e) le {DATE_NAISSANCE}, âgé(e) de {AGE} ans, exerce la profession de {PROFESSION}. Résident(e) au {ADRESSE}, {PRENOM} {NOM} est marié(e) à {PRENOM_CONJOINT} {NOM_CONJOINT}, âgé(e) de {AGE_CONJOINT} ans. Le foyer se compose de {ENFANTS_NB} enfant(s) : {ENFANTS_DETAIL}. Dispositions de prévoyance identifiées : {PREVOYANCE}.
+
+Les époux sont soumis au régime légal de la communauté réduite aux acquêts (art. 1400 et s. C. civ.), régime applicable par défaut en l'absence de contrat de mariage. Ce régime distingue les biens propres — détenus avant le mariage ou reçus par succession ou donation (art. 1405 C. civ.) — des biens communs, constitués de l'ensemble des biens acquis à titre onéreux pendant le mariage ainsi que des revenus des époux. Tous les revenus (salaires, loyers issus de biens propres) tombent dans la communauté. La gestion des biens communs est concurrente (art. 1421 C. civ.), sous réserve du consentement des deux époux pour les actes de disposition importants (art. 1424-1425 C. civ.). Le patrimoine propre de {PRENOM} {NOM} est estimé à {PROPRES_MONTANT} €, sa quote-part dans la communauté à {DROITS_COMMUNAUTE} €.`,
+
+SIT_SEP: `{PRENOM} {NOM}, né(e) le {DATE_NAISSANCE}, âgé(e) de {AGE} ans, exerce la profession de {PROFESSION}. Résident(e) au {ADRESSE}, {PRENOM} {NOM} est marié(e) à {PRENOM_CONJOINT} {NOM_CONJOINT}, âgé(e) de {AGE_CONJOINT} ans. Le foyer se compose de {ENFANTS_NB} enfant(s) : {ENFANTS_DETAIL}. Dispositions de prévoyance identifiées : {PREVOYANCE}.
+
+Les époux sont soumis au régime de la séparation de biens (art. 1536 et s. C. civ.), mis en place par contrat de mariage. Ce régime institue une étanchéité totale des patrimoines : chaque époux conserve la propriété exclusive, la jouissance et l'administration de ses biens présents et à venir — il n'existe aucune masse commune. Ce régime offre une protection optimale contre les créanciers professionnels de l'autre conjoint, idéal pour les chefs d'entreprise et professions libérales. Les biens acquis conjointement constituent une indivision selon les quotes-parts financées (art. 1538 C. civ.). Le patrimoine propre de {PRENOM} {NOM} est estimé à {PROPRES_MONTANT} €.`,
+
+SIT_PART: `{PRENOM} {NOM}, né(e) le {DATE_NAISSANCE}, âgé(e) de {AGE} ans, exerce la profession de {PROFESSION}. Résident(e) au {ADRESSE}, {PRENOM} {NOM} est marié(e) à {PRENOM_CONJOINT} {NOM_CONJOINT}, âgé(e) de {AGE_CONJOINT} ans. Le foyer se compose de {ENFANTS_NB} enfant(s) : {ENFANTS_DETAIL}. Dispositions de prévoyance identifiées : {PREVOYANCE}.
+
+Les époux sont soumis au régime de la participation aux acquêts (art. 1569 et s. C. civ.), mis en place par contrat de mariage. Ce régime hybride fonctionne comme une séparation de biens pendant la durée du mariage. À la dissolution (décès ou divorce), l'époux qui s'est le moins enrichi bénéficie d'une créance de participation égale à la moitié de la différence d'enrichissement (art. 1575 C. civ.). Ce régime combine la protection professionnelle de la séparation et l'équité économique d'un partage des fruits de l'effort commun.`,
+
+SIT_UNIV: `{PRENOM} {NOM}, né(e) le {DATE_NAISSANCE}, âgé(e) de {AGE} ans, exerce la profession de {PROFESSION}. Résident(e) au {ADRESSE}, {PRENOM} {NOM} est marié(e) à {PRENOM_CONJOINT} {NOM_CONJOINT}, âgé(e) de {AGE_CONJOINT} ans. Le foyer se compose de {ENFANTS_NB} enfant(s) : {ENFANTS_DETAIL}. Dispositions de prévoyance identifiées : {PREVOYANCE}.
+
+Les époux sont soumis au régime de la communauté universelle (art. 1526 C. civ.), mis en place par contrat de mariage. Ce régime fusionne l'intégralité des biens présents et à venir des deux époux en une seule masse commune, quelle qu'en soit l'origine. Il confère au conjoint survivant la protection maximale. Toutefois, l'absence de transmission au premier décès prive les enfants de l'abattement fiscal de 100 000 € par enfant et par parent (art. 779 CGI). La masse commune est estimée à {COMMUNAUTE_MONTANT} €.`,
+
+SIT_PACS_SEP: `{PRENOM} {NOM}, né(e) le {DATE_NAISSANCE}, âgé(e) de {AGE} ans, exerce la profession de {PROFESSION}. Résident(e) au {ADRESSE}, {PRENOM} {NOM} est pacsé(e) avec {PRENOM_CONJOINT} {NOM_CONJOINT}, âgé(e) de {AGE_CONJOINT} ans. Le foyer se compose de {ENFANTS_NB} enfant(s) : {ENFANTS_DETAIL}. Dispositions de prévoyance identifiées : {PREVOYANCE}.
+
+Les partenaires sont liés par un Pacte Civil de Solidarité (art. 515-1 C. civ.) soumis au régime légal de séparation des biens depuis la loi du 23 juin 2006. Chaque partenaire conserve la propriété exclusive de ses biens personnels. Le PACS n'ouvre aucun droit successoral légal au partenaire survivant : en l'absence de testament, {PRENOM_CONJOINT} {NOM_CONJOINT} ne serait pas héritier(ère) de {PRENOM} {NOM}. Le patrimoine propre de {PRENOM} {NOM} est estimé à {PROPRES_MONTANT} €.`,
+
+SIT_PACS_IND: `{PRENOM} {NOM}, né(e) le {DATE_NAISSANCE}, âgé(e) de {AGE} ans, exerce la profession de {PROFESSION}. Résident(e) au {ADRESSE}, {PRENOM} {NOM} est pacsé(e) avec {PRENOM_CONJOINT} {NOM_CONJOINT}, âgé(e) de {AGE_CONJOINT} ans. Le foyer se compose de {ENFANTS_NB} enfant(s) : {ENFANTS_DETAIL}. Dispositions de prévoyance identifiées : {PREVOYANCE}.
+
+Les partenaires sont liés par un Pacte Civil de Solidarité (art. 515-1 C. civ.) et ont opté pour le régime d'indivision. Les biens acquis à titre onéreux pendant le PACS sont présumés appartenir pour moitié à chacun (art. 515-5-1 C. civ.). Identiquement au régime de séparation, le PACS n'ouvre aucun droit successoral légal : en l'absence de testament, {PRENOM_CONJOINT} {NOM_CONJOINT} ne serait pas héritier(ère). Le patrimoine propre de {PRENOM} {NOM} est estimé à {PROPRES_MONTANT} €.`,
+
+SIT_SEUL: `{PRENOM} {NOM}, né(e) le {DATE_NAISSANCE}, âgé(e) de {AGE} ans, exerce la profession de {PROFESSION}. Résident(e) au {ADRESSE}, {PRENOM} {NOM} est en situation de {SITUATION_MAT}. Le foyer se compose de {ENFANTS_NB} enfant(s) : {ENFANTS_DETAIL}. Dispositions de prévoyance identifiées : {PREVOYANCE}.
+
+En l'absence de lien matrimonial ou de pacte civil de solidarité, {PRENOM} {NOM} ne bénéficie d'aucun cadre légal de protection patrimoniale entre partenaires. Sur le plan successoral, le concubin ou toute personne non liée par mariage ou PACS est assimilé à un tiers : les droits de succession s'élèvent à 60 % après un abattement résiduel de 1 594 € (art. 788 CGI), sans bénéfice de l'exonération totale réservée au conjoint survivant (art. 796-0 bis CGI). Le patrimoine propre de {PRENOM} {NOM} est estimé à {PROPRES_MONTANT} €.`,
+
+PREV_DDV: `Une donation entre époux (donation au dernier vivant) a été consentie, conformément aux articles 1094 et suivants du Code civil. Cet acte notarié confère au conjoint survivant une option successorale étendue, lui permettant de choisir entre : (i) la totalité de la succession en usufruit — maintien du niveau de vie avec perception de tous les revenus ; (ii) le quart en pleine propriété et les trois quarts en usufruit — option la plus protectrice ; (iii) la quotité disponible ordinaire en pleine propriété — soit {QUOTITE_DISPO} de la succession avec {ENFANTS_NB} enfant(s), pour une indépendance totale sur cette fraction. Cette donation renforce significativement la protection du conjoint survivant au-delà des droits supplétifs de l'article 757 du Code civil.`,
+
+PREV_INTEGRALE: `Le régime de communauté universelle de {PRENOM} {NOM} et de {PRENOM_CONJOINT} {NOM_CONJOINT} est assorti d'une clause d'attribution intégrale (art. 1524 et 1526 C. civ.). Au décès du premier époux, l'intégralité du patrimoine commun revient de plein droit au conjoint survivant, sans ouverture de succession civile. Au premier décès, absence totale de droits de succession entre époux. Au second décès, la fiscalité sera potentiellement plus lourde pour les enfants : en ne recevant rien au premier décès, ils perdent le bénéfice de l'abattement de 100 000 € par enfant par parent (art. 779 CGI).`,
+
+PREV_ALSACE: `Le contrat de mariage de {PRENOM} {NOM} et de {PRENOM_CONJOINT} {NOM_CONJOINT} contient une clause alsacienne (clause de reprise des apports en cas de divorce). Cette stipulation prévoit que, dans l'hypothèse d'une dissolution du mariage par divorce, chaque époux reprend les biens qu'il a apportés à la communauté, neutralisant ainsi tout enrichissement de l'autre. Cette clause ne modifie pas les effets du régime en cas de décès et n'affecte donc pas les droits successoraux.`,
+
+PREV_AUCUNE: `À ce jour, aucune disposition de prévoyance complémentaire n'a été identifiée au bénéfice de {PRENOM_CONJOINT} {NOM_CONJOINT} en cas de décès de {PRENOM} {NOM}. En l'état, les droits du conjoint survivant sont strictement limités aux dispositions légales supplétives de l'article 757 du Code civil : soit le quart de la succession en pleine propriété, soit la totalité en usufruit, en présence de {ENFANTS_NB} enfant(s) commun(s). L'absence de donation entre époux, de testament ou de clause d'attribution prive le conjoint de toute latitude pour optimiser sa situation successorale.`,
+
+ANALYSE_PRO: `{PRENOM} {NOM} exerce en qualité de {STATUT_PRO_CLIENT}, tandis que {PRENOM_CONJOINT} {NOM_CONJOINT} exerce en qualité de {STATUT_PRO_CONJOINT}. Le foyer déclare un revenu net imposable de {REVENU_NET} € se décomposant en : revenus salariaux nets {REV_SAL_CLIENT} € (client) et {REV_SAL_CONJOINT} € (conjoint), revenus fonciers nets {REV_FONCIERS} €, revenus de capitaux mobiliers {REV_CAP_MOB} €, autres revenus (BIC/BNC/dividendes) {REV_AUTRES} €. Les charges fixes mensuelles sont estimées à {CHARGES_FIXES} €/mois pour un endettement total de {ENDETTEMENT} €, soit un taux d'endettement de {TAUX_ENDETTEMENT} %. La capacité d'épargne mensuelle disponible est estimée à {EPARGNE_MENSUELLE} €.`,
+
+REV_SALARIE: `L'économie du foyer repose quasi exclusivement sur la force de travail des époux, ce qui confère une certaine sécurité et prévisibilité des flux mais génère une forte dépendance aux revenus d'activité. Cette situation expose le patrimoine à un risque majeur en cas d'accident de la vie, d'invalidité ou de perte d'emploi. L'absence ou la faiblesse de revenus passifs (fonciers, mobiliers) limite l'autonomie financière du foyer en cas d'aléa professionnel. Une attention particulière devra être portée à la couverture prévoyance (indemnités journalières, rente invalidité, garantie décès).`,
+
+REV_IMMO: `Le patrimoine du foyer génère majoritairement des revenus fonciers, ce qui révèle une vulnérabilité fiscale importante. Ces revenus sont soumis au barème progressif de l'impôt sur le revenu (art. 197 CGI) auquel s'ajoutent les prélèvements sociaux de 17,2 %, ce qui peut porter l'imposition globale à près de la moitié des loyers perçus au TMI de {TMI} %. Ce profil présente également une exposition au risque locatif (impayés, vacance), à l'obsolescence technique des biens et aux évolutions réglementaires sur la performance énergétique (DPE). La concentration immobilière alourdit mécaniquement l'assiette de l'IFI si les actifs nets dépassent 1 300 000 € (art. 964 CGI).`,
+
+REV_MIXTE: `Le foyer présente un profil de revenus mixte, associant revenus salariaux et revenus passifs (fonciers et/ou mobiliers), ce qui témoigne d'une maturité patrimoniale certaine et d'une bonne diversification des sources de richesse. Le foyer n'est pas tributaire d'une seule source de revenus, ce qui lui confère une résilience accrue face aux aléas économiques. La nature et la fiscalité de chaque catégorie de revenus devront être examinées : barème progressif pour les revenus fonciers (avec option pour le régime réel, art. 31 CGI) vs prélèvement forfaitaire unique de 30 % pour les revenus de capitaux mobiliers (art. 200 A CGI).`,
+
+REV_DESEQUILIBRE: `L'étude des flux financiers met en évidence une disparité significative entre les capacités contributives de chaque conjoint. Cette situation de dépendance économique partielle d'un membre du foyer vis-à-vis de l'autre crée un risque patrimonial majeur en cas de séparation ou de décès. En cas de décès du conjoint le plus contributeur, le niveau de vie du survivant serait significativement affecté. En cas de divorce, l'écart de revenus constitue l'un des critères d'appréciation de la prestation compensatoire (art. 271 C. civ.). Ce déséquilibre rend d'autant plus nécessaires une couverture prévoyance adaptée et des dispositions matrimoniales protectrices.`,
+
+ANALYSE_FISCALE: `Sur le plan fiscal, le foyer de {PRENOM} {NOM} est composé de {QUOTIENT_PARTS} part(s), pour un revenu net imposable de {REVENU_NET} €. Le taux marginal d'imposition (TMI) s'établit à {TMI} % au titre du barème progressif de l'article 197 du CGI, générant un impôt sur le revenu de {IR_MONTANT} €. Concernant l'Impôt sur la Fortune Immobilière (art. 964 CGI), le foyer est {IFI_OUI_NON} assujetti, sur la base d'une assiette nette taxable estimée à {ASSIETTE_IFI} €, pour un montant d'IFI dû de {IFI_MONTANT} €.`,
+
+PAT_IMMO: `L'examen de l'inventaire patrimonial révèle une concentration majeure des actifs sur la classe immobilière ({PATRIMOINE_IMMO} €). Si cette stratégie permet de bénéficier du levier du crédit et d'une indexation naturelle sur l'inflation, elle engendre un risque de concentration et une absence de liquidité immédiate. En cas de besoin soudain de capitaux, la cession d'un actif immobilier est soumise à des délais importants et à une fiscalité sur les plus-values parfois pénalisante (art. 150 U CGI). La détention massive en direct alourdit l'assiette de l'IFI et expose le patrimoine aux évolutions réglementaires sur la performance énergétique. Point fort : constitution patrimoniale par levier de crédit, protection contre l'inflation. Point faible : illiquidité, risque de concentration, exposition IFI.`,
+
+PAT_FIN: `La structure du patrimoine est caractérisée par une prédominance d'actifs mobiliers ({PATRIMOINE_FINANCIER} €). Cette configuration offre une grande souplesse de gestion et permet une optimisation fiscale efficace via des enveloppes capitalisantes : l'assurance-vie ({AV_ENCOURS} €) bénéficie du régime successoral dérogatoire de l'art. 990 I CGI (abattement de 152 500 € par bénéficiaire) ; le PEA permet une exonération totale d'IR au-delà de 5 ans. Toutefois, une exposition excessive aux marchés financiers soumet le patrimoine à une volatilité pouvant être incompatible avec l'horizon de temps ou l'aversion au risque du foyer. Point fort : liquidité, flexibilité, optimisation fiscale. Point faible : volatilité, absence de levier.`,
+
+PAT_EQUILIBRE: `L'architecture patrimoniale présente une répartition harmonieuse entre actifs immobiliers ({PATRIMOINE_IMMO} €) et actifs financiers ({PATRIMOINE_FINANCIER} €), avec un encours d'assurance-vie de {AV_ENCOURS} €. Cette diversification permet de mutualiser les risques : la stabilité de l'immobilier compense la volatilité des marchés financiers, tandis que les revenus des uns peuvent financer les charges des autres. L'assurance-vie constitue un outil de transmission hors succession (art. 990 I CGI). Point fort : diversification, résilience, optimisation fiscale multicouche. Point faible : complexité de gestion et de suivi à maintenir dans le temps.`,
+
+EPARGNE_OK: `Le foyer dispose d'une épargne de précaution satisfaisante ({EPARGNE_PRECAUTION} €), placée sur des supports liquides et sécurisés (livrets réglementés). Cette réserve, équivalente à au moins trois à six mois de charges courantes, garantit une parfaite réactivité face aux aléas de la vie sans avoir à débloquer des actifs de long terme dans des conditions fiscales ou de marché défavorables. La structure financière est saine et permet d'envisager sereinement des stratégies d'investissement plus offensives sur les actifs longs.`,
+
+EPARGNE_KO: `L'épargne de précaution disponible ({EPARGNE_PRECAUTION} €) est jugée insuffisante pour sécuriser le train de vie du foyer. En l'absence de liquidités immédiatement disponibles, tout aléa de trésorerie (perte d'emploi, dépense imprévue, arrêt de travail) pourrait contraindre le foyer à un rachat forcé d'actifs long terme (assurance-vie, immobilier) dans des conditions fiscales ou de marché défavorables, potentiellement aggravé par l'existence d'un endettement de {ENDETTEMENT} €. La constitution d'un matelas de sécurité représentant trois à six mois de revenus nets constitue un prérequis fondamental à toute stratégie d'investissement.`,
+
+DETTE_NUL: `Le foyer de {PRENOM} {NOM} ne présente pas d'endettement significatif à ce stade. Cette situation de détention en fonds propres génère une sécurité financière maximale et une autonomie totale vis-à-vis des établissements bancaires, maximisant le revenu disponible net. Elle offre une capacité d'emprunt intacte, susceptible d'être mobilisée dans le cadre d'une stratégie d'acquisition immobilière à effet de levier.`,
+
+DETTE_SAIN: `L'étude du bilan révèle une utilisation stratégique de l'endettement, avec un taux estimé à {TAUX_ENDETTEMENT} %, s'inscrivant dans une plage raisonnable. En finançant des actifs immobiliers par le crédit, le rendement des actifs acquis est supérieur au coût de l'argent emprunté. Sur le plan fiscal, les intérêts d'emprunt viennent réduire l'assiette imposable des revenus fonciers au régime réel (art. 31 CGI) et la valeur taxable à l'IFI. Toutefois, cette stratégie impose une vigilance constante sur le ratio d'endettement et la liquidité, afin que les flux de revenus couvrent systématiquement le service de la dette.`,
+
+DETTE_CRITIQUE: `Le taux d'endettement du foyer est estimé à {TAUX_ENDETTEMENT} %, dépassant le seuil d'alerte communément admis de 33 %. Cette situation exerce une pression significative sur le reste à vivre et limite fortement la capacité d'épargne disponible. En cas de hausse de taux variables ou de réduction des revenus, le foyer serait exposé à un risque de défaut sur ses engagements. Une revue approfondie de la structure d'endettement (renégociation, restructuration, arbitrage d'actifs) apparaît nécessaire avant d'envisager tout nouvel investissement.`,
+
+SUCC_DEVOLUTION: `En l'absence de dispositions testamentaires, la succession de {PRENOM} {NOM} est régie par les règles de dévolution légale (art. 731 et s. C. civ.). En présence de {ENFANTS_NB} enfant(s) commun(s), le conjoint survivant dispose d'un choix entre l'usufruit de la totalité des biens ou le quart en pleine propriété (art. 757 C. civ.). En présence d'enfants d'un premier lit, la loi limite les droits du conjoint survivant au seul quart en pleine propriété (art. 757 al. 2 C. civ.), ce qui peut engendrer des situations d'indivision complexes entre le conjoint et les enfants non communs.`,
+
+SUCC_RESERVE: `En présence de {ENFANTS_NB} enfant(s), la réserve héréditaire — fraction dont les héritiers réservataires ne peuvent être privés (art. 912 C. civ.) — représente {RESERVE_FRACTION} de l'actif successoral net. La quotité disponible — fraction dont le défunt peut librement disposer — est donc de {QUOTITE_DISPO} de l'actif net. L'actif successoral brut de {PRENOM} {NOM} étant estimé à {ACTIF_SUCCESSORAL} €, la réserve de chaque enfant représente environ {RESERVE_PAR_ENFANT} € et la quotité disponible s'établit à environ {QUOTITE_MONTANT} €.`,
+
+SUCC_DEMEMBREMENT: `Le démembrement de propriété divise la pleine propriété en deux droits distincts : l'usufruit — droit d'user du bien et d'en percevoir les fruits — et la nue-propriété — droit de disposer du bien à terme. En cas de décès de {PRENOM} {NOM}, si le conjoint opte pour l'usufruit de la totalité, les enfants reçoivent la nue-propriété, valorisée selon le barème fiscal de l'art. 669 CGI en fonction de l'âge de l'usufruitier. À l'extinction de l'usufruit par décès du conjoint, la pleine propriété est reconstituée sans droits supplémentaires (art. 1133 CGI), réalisant une économie substantielle de droits de succession sur la valeur de l'usufruit.`,
+
+SUCC_LIBERALITES: `L'actif successoral brut de {PRENOM} {NOM} est estimé à {ACTIF_SUCCESSORAL} €. La charge fiscale successorale théorique pour les {ENFANTS_NB} héritier(s), après application des abattements légaux de 100 000 € par enfant et par parent (art. 779 CGI) au barème de l'art. 777 CGI, est estimée à {DROITS_SUCCESSION_ESTIMES} €. Les libéralités déjà consenties ({DONATIONS_DETAIL}) feront l'objet d'un rapport civil (art. 843 et s. C. civ.) pour assurer l'égalité entre héritiers, et d'un rapport fiscal pour les donations de moins de 15 ans. En l'absence de stratégie de transmission anticipée, l'intégralité du patrimoine sera transmise par voie successorale avec la fiscalité applicable au moment du décès.`
+};
+
+// ════════════════════════════════════════════════════════════════
+// MOTEUR DE SUBSTITUTION
+// ════════════════════════════════════════════════════════════════
+function g(id) {
+  const el = document.getElementById(id);
+  if (!el) return '';
+  return (el.value || '').trim();
+}
+
+function n(id) {
+  const v = parseFloat(g(id));
+  return isNaN(v) ? 0 : v;
+}
+
+function fmt(num) {
+  if (!num && num !== 0) return '';
+  return Number(num).toLocaleString('fr-FR');
+}
+
+function sub(template, vars) {
+  let txt = template;
+  for (const [k, v] of Object.entries(vars)) {
+    txt = txt.split('{' + k + '}').join(v);
+  }
+  return txt;
+}
+
+function buildVars() {
+  const nb = n('ENFANTS_NB');
+  const actif = n('ACTIF_SUCCESSORAL');
+  const fin = n('PATRIMOINE_FINANCIER');
+  const immo = n('PATRIMOINE_IMMO');
+
+  // Quotité disponible et réserve selon nb d'enfants
+  const quotite  = nb === 1 ? '1/2' : nb === 2 ? '1/3' : nb >= 3 ? '1/4' : '—';
+  const reserve  = nb === 1 ? '1/2' : nb === 2 ? '2/3' : nb >= 3 ? '3/4' : '—';
+  const quotiteFraction = nb === 1 ? 0.5 : nb === 2 ? 1/3 : 0.25;
+  const reserveFraction = nb === 1 ? 0.5 : nb === 2 ? 2/3 : 0.75;
+  const reserveParEnfant = nb > 0 ? fmt(Math.round(actif * reserveFraction / nb)) : 'N/A';
+  const quotiteMontant   = nb > 0 ? fmt(Math.round(actif * quotiteFraction)) : 'N/A';
+
+  return {
+    NOM: g('NOM'), PRENOM: g('PRENOM'), DATE_NAISSANCE: g('DATE_NAISSANCE'),
+    AGE: g('AGE'), PROFESSION: g('PROFESSION'), ADRESSE: g('ADRESSE'),
+    SITUATION_MAT: g('SITUATION_MAT'), REGIME_MAT: g('REGIME_MAT'),
+    NOM_CONJOINT: g('NOM_CONJOINT'), PRENOM_CONJOINT: g('PRENOM_CONJOINT'),
+    AGE_CONJOINT: g('AGE_CONJOINT'),
+    ENFANTS_NB: g('ENFANTS_NB'), ENFANTS_COMMUNS_DETAIL: g('ENFANTS_DETAIL'),
+    ENFANTS_DETAIL: g('ENFANTS_DETAIL'), PREVOYANCE: g('PREVOYANCE'),
+    DONATIONS_DETAIL: g('DONATIONS_DETAIL') || 'Néant',
+    STATUT_PRO_CLIENT: g('STATUT_PRO_CLIENT'), STATUT_PRO_CONJOINT: g('STATUT_PRO_CONJOINT'),
+    REV_SAL_CLIENT: fmt(n('REV_SAL_CLIENT')), REV_SAL_CONJOINT: fmt(n('REV_SAL_CONJOINT')),
+    REV_FONCIERS: fmt(n('REV_FONCIERS')), REV_CAP_MOB: fmt(n('REV_CAP_MOB')),
+    REV_AUTRES: fmt(n('REV_AUTRES')), REVENU_NET: fmt(n('REVENU_NET')),
+    CHARGES_FIXES: fmt(n('CHARGES_FIXES')), ENDETTEMENT: fmt(n('ENDETTEMENT')),
+    TAUX_ENDETTEMENT: g('TAUX_ENDETTEMENT'), EPARGNE_MENSUELLE: fmt(n('EPARGNE_MENSUELLE')),
+    EPARGNE_PRECAUTION: fmt(n('EPARGNE_PRECAUTION')),
+    QUOTIENT_PARTS: g('QUOTIENT_PARTS'), TMI: g('TMI'), IR_MONTANT: fmt(n('IR_MONTANT')),
+    IFI_OUI_NON: g('IFI_OUI_NON'), ASSIETTE_IFI: fmt(n('ASSIETTE_IFI')),
+    IFI_MONTANT: fmt(n('IFI_MONTANT')),
+    PROPRES_MONTANT: fmt(n('PROPRES_MONTANT')), COMMUNAUTE_MONTANT: fmt(n('COMMUNAUTE_MONTANT')),
+    DROITS_COMMUNAUTE: fmt(n('DROITS_COMMUNAUTE')),
+    PATRIMOINE_FINANCIER: fmt(fin), PATRIMOINE_IMMO: fmt(immo),
+    AV_ENCOURS: fmt(n('AV_ENCOURS')),
+    ACTIF_SUCCESSORAL: fmt(actif), DROITS_SUCCESSION_ESTIMES: fmt(n('DROITS_SUCCESSION_ESTIMES')),
+    QUOTITE_DISPO: quotite, RESERVE_FRACTION: reserve,
+    RESERVE_PAR_ENFANT: reserveParEnfant, QUOTITE_MONTANT: quotiteMontant,
+  };
+}
+
+// ── Sélection du bon texte situation ──────────────────────────
+function choixSituation() {
+  const sit = g('SITUATION_MAT');
+  const reg = g('REGIME_MAT');
+  if (sit.startsWith('Pacsé') && sit.includes('séparation')) return 'SIT_PACS_SEP';
+  if (sit.startsWith('Pacsé') && sit.includes('indivision')) return 'SIT_PACS_IND';
+  if (sit === 'Marié(e)') {
+    if (reg === 'Séparation') return 'SIT_SEP';
+    if (reg === 'Participation') return 'SIT_PART';
+    if (reg === 'Communauté universelle') return 'SIT_UNIV';
+    return 'SIT_CRA';
+  }
+  return 'SIT_SEUL';
+}
+
+function choixPrevoyance() {
+  const p = g('PREVOYANCE');
+  if (p === 'DDV') return 'PREV_DDV';
+  if (p === 'Clause intégrale') return 'PREV_INTEGRALE';
+  if (p === 'Clause alsacienne') return 'PREV_ALSACE';
+  return 'PREV_AUCUNE';
+}
+
+function choixRevenus() {
+  const sal  = n('REV_SAL_CLIENT');
+  const salC = n('REV_SAL_CONJOINT');
+  const fonc = n('REV_FONCIERS');
+  const mob  = n('REV_CAP_MOB');
+  if (fonc > 0 && sal > 0 && fonc > sal * 0.5) return 'REV_IMMO';
+  if (fonc > 0 && mob > 0) return 'REV_MIXTE';
+  if (sal > 0 && salC > 0 && Math.abs(sal - salC) > Math.max(sal, salC) * 0.4) return 'REV_DESEQUILIBRE';
+  if (fonc > 0 || mob > 0) return 'REV_MIXTE';
+  return 'REV_SALARIE';
+}
+
+function choixPatrimoine() {
+  const fin  = n('PATRIMOINE_FINANCIER');
+  const immo = n('PATRIMOINE_IMMO');
+  const tot  = fin + immo;
+  if (tot === 0) return 'PAT_EQUILIBRE';
+  if (immo / tot > 0.6) return 'PAT_IMMO';
+  if (fin / tot > 0.6)  return 'PAT_FIN';
+  return 'PAT_EQUILIBRE';
+}
+
+function choixEpargne() {
+  const ep  = n('EPARGNE_PRECAUTION');
+  const rev = n('REVENU_NET');
+  return ep >= (rev / 12 * 3) ? 'EPARGNE_OK' : 'EPARGNE_KO';
+}
+
+function choixDette() {
+  const tx = n('TAUX_ENDETTEMENT');
+  if (tx < 5) return 'DETTE_NUL';
+  if (tx <= 33) return 'DETTE_SAIN';
+  return 'DETTE_CRITIQUE';
+}
+
+// ════════════════════════════════════════════════════════════════
+// GÉNÉRATION DU RAPPORT
+// ════════════════════════════════════════════════════════════════
+function genererRapport() {
+  const vars = buildVars();
+  const panel = document.getElementById('rapport-panel');
+
+  const blocs = [
+    { num:'①', titre:'Situation civile, familiale & matrimoniale', type:'situation',
+      key: choixSituation() },
+    { num:'②', titre:'Dispositions de prévoyance', type:'prevoyance',
+      key: choixPrevoyance() },
+    { num:'③', titre:'Situation professionnelle & revenus / charges', type:'pro',
+      key: 'ANALYSE_PRO' },
+    { num:'④', titre:'Diagnostic — profil de revenus', type:'revenus',
+      key: choixRevenus() },
+    { num:'⑤', titre:'Analyse fiscale', type:'fiscal',
+      key: 'ANALYSE_FISCALE' },
+    { num:'⑥', titre:'Diagnostic — structure patrimoniale', type:'patrimoine',
+      key: choixPatrimoine() },
+    { num:'⑦', titre:'Diagnostic — épargne de précaution', type:'epargne',
+      key: choixEpargne() },
+    { num:'⑧', titre:'Diagnostic — endettement', type:'dette',
+      key: choixDette() },
+    { num:'⑨', titre:'Dévolution légale', type:'succession',
+      key: 'SUCC_DEVOLUTION' },
+    { num:'⑩', titre:'Réserve héréditaire & quotité disponible', type:'succession',
+      key: 'SUCC_RESERVE' },
+    { num:'⑪', titre:'Démembrement de propriété', type:'succession',
+      key: 'SUCC_DEMEMBREMENT' },
+    { num:'⑫', titre:'Libéralités & stratégie de transmission', type:'succession',
+      key: 'SUCC_LIBERALITES' },
+  ];
+
+  const prenom = vars.PRENOM || '—';
+  const nom    = vars.NOM    || '—';
+  const today  = new Date().toLocaleDateString('fr-FR');
+
+  let html = `
+    <div class="rapport-header">
+      <div class="rapport-header-top">
+        <div class="rapport-header-info">
+          <div class="client-name">${prenom} ${nom}</div>
+          <div class="client-meta">
+            <span>${vars.AGE ? vars.AGE + ' ans' : ''}</span>
+            <span>${vars.SITUATION_MAT || ''}</span>
+            <span>${vars.REGIME_MAT || ''}</span>
+            <span>Analyse du ${today}</span>
+          </div>
+        </div>
+        <button class="btn-print" onclick="window.print()">🖨 Imprimer</button>
+      </div>
+    </div>`;
+
+  blocs.forEach((b, i) => {
+    const texte = sub(TEXTES[b.key] || '', vars);
+    html += `
+      <div class="bloc type-${b.type}" style="animation-delay:${i * 0.05}s">
+        <div class="bloc-header">
+          <span class="num">${b.num}</span>
+          ${b.titre.toUpperCase()}
+        </div>
+        <div class="bloc-body">${texte}</div>
+      </div>`;
+  });
+
+  html += `
+    <div class="disclaimer">
+      Document confidentiel · Diagnostic technique sans valeur contractuelle · Aucune préconisation · ${today}
+    </div>`;
+
+  panel.innerHTML = html;
+  panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ════════════════════════════════════════════════════════════════
+// UX : toggle sections & affichage régime
+// ════════════════════════════════════════════════════════════════
+function toggleSection(header) {
+  header.classList.toggle('collapsed');
+  const body = header.nextElementSibling;
+  body.classList.toggle('hidden');
+}
+
+document.getElementById('SITUATION_MAT').addEventListener('change', function() {
+  const sit = this.value;
+  const regWrapper = document.getElementById('regime-wrapper');
+  const mariage = (sit === 'Marié(e)');
+  regWrapper.style.display = mariage ? 'block' : 'none';
+});
+</script>
+</body>
+</html>
